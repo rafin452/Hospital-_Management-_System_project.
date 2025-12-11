@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Doctor Dashboard</title>
+    <style>
+        body {text-align:center; padding:50px; font-family:Arial; background:#e6f2ff;}
+        h1 {color:#0066cc; margin-bottom:30px;}
+        button {display:block; width:300px; padding:15px; margin:15px auto; font-size:18px; border:none; border-radius:5px; cursor:pointer; color:white;}
+        #viewAppointmentsBtn {background:#0066cc;}
+        #logoutBtn {background:#cc3300;}
+        #appointmentDisplay {margin:30px auto; display:none; background:white; padding:20px; border-radius:10px; border:1px solid #ccc; max-width:600px;}
+        .appointment-item {border-bottom:1px solid #eee; padding:10px 0; text-align:left;}
+        .appointment-item p {margin:5px 0;}
+        .closeBtn {padding:10px 20px; margin-top:20px; background:#666; color:white; border:none; border-radius:5px; cursor:pointer;}
+    </style>
+</head>
+<body>
+    <h1>Doctor Dashboard</h1>
+    
+    <button id="viewAppointmentsBtn" onclick="viewAppointments()">View Patient Appointments</button>
+    <button id="logoutBtn" onclick="logout()">Logout</button>
+    
+    <div id="appointmentDisplay">
+        <h3>Patient Appointments</h3>
+        <div id="appointmentList"></div>
+        <button class="closeBtn" onclick="hideAppointments()">Close</button>
+    </div>
+
+    <script>
+        let currentUser = JSON.parse(localStorage.getItem("currentUser"));
+        let doctorName = currentUser ? currentUser.name : "Unknown";
+        
+        if(!localStorage.getItem("appointments")) localStorage.setItem("appointments",JSON.stringify([]));
+        
+        function viewAppointments() {
+            let appointments = JSON.parse(localStorage.getItem("appointments")) || [];
+            let doctorAppointments = appointments.filter(app => app.doctor === doctorName);
+            
+            let html = "";
+            if (doctorAppointments.length === 0) {
+                html = "<p>No appointments found.</p>";
+            } else {
+                doctorAppointments.forEach(app => {
+                    html += `
+                        <div class="appointment-item">
+                            <p><strong>Patient:</strong> ${app.patient}</p>
+                            <p><strong>Date:</strong> ${app.date}</p>
+                            <p><strong>Status:</strong> ${app.status}</p>
+                            <hr>
+                        </div>
+                    `;
+                });
+            }
+            
+            document.getElementById("appointmentList").innerHTML = html;
+            document.getElementById("appointmentDisplay").style.display = "block";
+        }
+
+        function hideAppointments() {document.getElementById("appointmentDisplay").style.display = "none";}
+        function logout() {localStorage.removeItem("currentUser"); window.location.href = "index.html";}
+    </script>
+</body>
+</html>

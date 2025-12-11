@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Patient Dashboard</title>
+    <style>
+        body {
+            text-align:center; padding:50px; font-family:Arial;
+        }
+        h1 {
+            color:#0066cc; margin-bottom:30px;
+        }
+        button {
+            display:block; width:300px; padding:15px; margin:15px auto; font-size:18px; border:none; border-radius:5px; cursor:pointer; color:white;
+        }
+        #bookAppointmentBtn {
+            background:#00a86b;
+        }
+        #viewAppointmentsBtn {
+            background:#0066cc;
+        }
+        #logoutBtn {
+            background:#cc3300;
+        }
+        #appointmentDisplay {
+            margin:30px auto; display:none; max-width:600px;
+        }
+        .closeBtn {
+            padding:10px 20px; margin-top:20px; background:#666; color:white; border:none; border-radius:5px; cursor:pointer;
+        }
+    </style>
+</head>
+<body>
+    <h1>Patient Dashboard</h1>
+    
+    <button id="bookAppointmentBtn" onclick="bookAppointment()">Book Appointment</button>
+    <button id="viewAppointmentsBtn" onclick="viewAppointments()">View Appointments</button>
+    <button id="logoutBtn" onclick="logout()">Logout</button>
+    
+    <div id="appointmentDisplay">
+        <h3>My Appointments</h3>
+        <div id="appointmentList"></div>
+        <button class="closeBtn" onclick="hideAppointments()">Close</button>
+    </div>
+
+    <script>
+        let currentUser = JSON.parse(localStorage.getItem("currentUser"));
+        let patientName = currentUser ? currentUser.name : "Unknown";
+        
+        if(!localStorage.getItem("appointments")) localStorage.setItem("appointments",JSON.stringify([]));
+        
+        function bookAppointment() {
+            let doctor = prompt("Enter doctor name:");
+            let date = prompt("Enter date (DD/MM/YYYY):");
+            
+            if (doctor && date) {
+                let appointments = JSON.parse(localStorage.getItem("appointments")) || [];
+                appointments.push({
+                    id: Date.now(),
+                    patient: patientName,
+                    doctor: doctor,
+                    date: date,
+                    status: "Scheduled"
+                });
+                localStorage.setItem("appointments", JSON.stringify(appointments));
+                alert("Appointment booked!");
+            }
+        }
+
+        function viewAppointments() {
+            let appointments = JSON.parse(localStorage.getItem("appointments")) || [];
+            let patientAppointments = appointments.filter(app => app.patient === patientName);
+            
+            let html = "";
+            if (patientAppointments.length === 0) {
+                html = "<p>No appointments found.</p>";
+            } else {
+                patientAppointments.forEach(app => {
+                    html += `<p><strong>Doctor:</strong> ${app.doctor} | <strong>Date:</strong> ${app.date} | <strong>Status:</strong> ${app.status}</p>`;
+                });
+            }
+            
+            document.getElementById("appointmentList").innerHTML = html;
+            document.getElementById("appointmentDisplay").style.display = "block";
+        }
+
+        function hideAppointments() {document.getElementById("appointmentDisplay").style.display = "none";}
+        function logout() {localStorage.removeItem("currentUser"); window.location.href = "index.html";}
+    </script>
+</body>
+</html>

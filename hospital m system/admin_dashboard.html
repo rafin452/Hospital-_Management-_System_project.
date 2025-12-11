@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+    <style>
+        body {
+            text-align:center; padding:50px; font-family:Arial;
+        }
+        h1 {
+            color:#333; margin-bottom:30px;
+        }
+        button {
+            display:block; width:300px; padding:15px; margin:15px auto; font-size:18px; border:none; border-radius:5px; cursor:pointer; color:white;
+        }
+        #addDoctorBtn {
+            background:#00a86b;
+        }
+        #removeDoctorBtn {
+            background:#ff9900;
+        }
+        #viewAppointmentsBtn {
+            background:#0066cc;
+        }
+        #logoutBtn {
+            background:#cc3300;
+        }
+        #contentDisplay {
+            margin:30px auto; display:none; background:white; padding:20px; border-radius:10px; border:1px solid #ccc; max-width:600px;
+        }
+        #contentList {
+            text-align:left;
+        }
+        .closeBtn {
+            padding:10px 20px; margin-top:20px; background:#666; color:white; border:none; border-radius:5px; cursor:pointer;
+        }
+    </style>
+</head>
+<body>
+    <h1>Admin Dashboard</h1>
+    
+    <button id="addDoctorBtn" onclick="addDoctor()">Add Doctor</button>
+    <button id="removeDoctorBtn" onclick="removeDoctor()">Remove Doctor</button>
+    <button id="viewAppointmentsBtn" onclick="viewAppointments()">View All Appointments</button>
+    <button id="logoutBtn" onclick="logout()">Logout</button>
+    
+    <div id="contentDisplay">
+        <div id="contentList"></div>
+        <button class="closeBtn" onclick="hideContent()">Close</button>
+    </div>
+
+    <script>
+        if(!localStorage.getItem("appointments")) localStorage.setItem("appointments",JSON.stringify([]));
+        
+        function addDoctor() {
+            let name = prompt("Doctor name:");
+            let spec = prompt("Specialization:");
+            let user = prompt("Username:");
+            let pass = prompt("Password:");
+            if(name && spec && user && pass) {
+                let users = JSON.parse(localStorage.getItem("users")) || [];
+                users.push({type:"doctor", name:name, user:user, pass:pass, specialization:spec});
+                localStorage.setItem("users",JSON.stringify(users));
+                alert("Doctor added!");
+            }
+        }
+
+        function removeDoctor() {
+            let name = prompt("Doctor name to remove:");
+            if(name) {
+                let users = JSON.parse(localStorage.getItem("users")) || [];
+                users = users.filter(u => !(u.type === "doctor" && u.name === name));
+                localStorage.setItem("users",JSON.stringify(users));
+                alert("Doctor removed!");
+            }
+        }
+
+        function viewAppointments() {
+            let appointments = JSON.parse(localStorage.getItem("appointments")) || [];
+            let html = appointments.length ? 
+                appointments.map(app => `<p><strong>Patient:</strong> ${app.patient} | <strong>Doctor:</strong> ${app.doctor} | <strong>Date:</strong> ${app.date} | <strong>Status:</strong> ${app.status}</p>`).join('') : 
+                "<p>No appointments found.</p>";
+            document.getElementById("contentList").innerHTML = html;
+            document.getElementById("contentDisplay").style.display = "block";
+        }
+
+        function hideContent() {document.getElementById("contentDisplay").style.display = "none";}
+        function logout() {alert("Admin logged out!"); window.location.href = "index.html";}
+    </script>
+</body>
+</html>
